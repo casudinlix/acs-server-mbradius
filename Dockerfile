@@ -1,4 +1,4 @@
-FROM mongo:4.4.30
+FROM mongo:9.0.8
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Jakarta
@@ -37,7 +37,7 @@ EXPOSE 7547 7557 7567 3000
 
 # A healthy UI alone is not enough: MongoDB must also be reachable.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
-    CMD mongo --quiet --host 127.0.0.1 --port 27017 --eval 'quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)' >/dev/null 2>&1 \
+    CMD mongosh --quiet --host 127.0.0.1 --port 27017 --eval 'quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)' >/dev/null 2>&1 \
         && curl -fsS http://127.0.0.1:3000/ >/dev/null || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]

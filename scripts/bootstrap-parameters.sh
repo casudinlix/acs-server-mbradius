@@ -35,10 +35,10 @@ fi
 
 parameter_dir="${PARAMETER_DIR:-/opt/parameter}"
 [ -d "$parameter_dir" ] || { echo "Parameter directory missing: $parameter_dir" >&2; exit 1; }
-command -v mongo >/dev/null 2>&1 || { echo 'mongo shell not installed' >&2; exit 1; }
+command -v mongosh >/dev/null 2>&1 || { echo 'mongosh not installed' >&2; exit 1; }
 command -v mongorestore >/dev/null 2>&1 || { echo 'mongorestore not installed' >&2; exit 1; }
 
-mongo=(mongo --quiet --host 127.0.0.1 --port 27017)
+mongo=(mongosh --quiet --host 127.0.0.1 --port 27017)
 restore=(mongorestore --host 127.0.0.1 --port 27017 --quiet --stopOnError)
 
 echo '[bootstrap] Waiting for MongoDB ping...'

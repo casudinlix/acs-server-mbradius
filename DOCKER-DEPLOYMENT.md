@@ -6,7 +6,8 @@ Image yang dipublikasikan:
 tribuanacloud/genieacs-server:v1
 ```
 
-Image ini menjalankan GenieACS 1.2.16 dan MongoDB 4.4.30.
+Image ini menjalankan GenieACS 1.2.16 dan MongoDB 9.0.8. Bootstrap memakai
+`mongosh` dan MongoDB Database Tools yang tersedia di image MongoDB resmi.
 
 ## Build dan push di server
 
@@ -18,26 +19,8 @@ docker build -t tribuanacloud/genieacs-server:v1 .
 docker push tribuanacloud/genieacs-server:v1
 ```
 
-## Hasil perbaikan provisioning awal
-
-Provisioning awal sebelumnya gagal karena MongoDB 7 berhenti dengan `SIGILL` pada CPU virtual server `member-area` yang tidak menyediakan AVX. Image ini memakai MongoDB 4.4.30 agar dapat berjalan pada CPU tersebut.
-
-Bootstrap sekarang memakai `mongo` shell yang sesuai dengan MongoDB 4.4. Seed untuk collection `config`, `virtualParameters`, `presets`, dan `provisions` berhasil dimuat saat pengujian awal.
-
-Image juga mencegah file npm cache masuk ke volume database `/data/db`.
-
-## Uji di server `member-area`
-
-Image diuji dengan port host alternatif agar tidak berbenturan dengan ACS yang sedang berjalan:
-
-| Layanan | Port host untuk uji | Port container |
-| --- | ---: | ---: |
-| CWMP | 17547 | 7547 |
-| NBI | 17557 | 7557 |
-| File Server | 17567 | 7567 |
-| UI | 12005 | 3000 |
-
-Hasil pengujian: container sehat, UI merespons HTTP 200, dan empat collection seed berhasil diimpor. Container ACS yang sudah ada tetap berjalan.
+MongoDB 9.0 memerlukan CPU dengan AVX. Pastikan host tujuan mendukung AVX
+sebelum menjalankan image.
 
 ## Instalasi di PC klien
 
@@ -65,6 +48,13 @@ docker pull tribuanacloud/genieacs-server:v1
 
 Jika container dengan nama `genieacs-server` sudah ada, hapus container tersebut sebelum menjalankan ulang perintah instalasi. Pertahankan volume `genieacs_db`, `genieacs_logs`, dan `genieacs_config` agar data tetap tersimpan.
 
-## Catatan kompatibilitas
+## Migrasi dari MongoDB 4.4
 
-MongoDB 4.4 sudah berakhir masa dukungannya. Versi tersebut digunakan untuk kompatibilitas dengan CPU server `member-area` yang tidak menyediakan AVX. Jangan gunakan volume data yang pernah dibuka MongoDB 5.0 atau versi lebih baru dengan image ini; downgrade data MongoDB tidak didukung.
+Jangan gunakan volume database MongoDB 4.4 langsung dengan image ini. MongoDB
+hanya mendukung peningkatan ke versi mayor berikutnya. Migrasi ke 9.0 harus
+dilakukan bertahap melalui MongoDB 5.0, 6.0, 7.0, dan 8.0, termasuk pembaruan
+*feature compatibility version* (FCV) pada tiap tahap sesuai panduan resmi
+MongoDB. Buat dan verifikasi backup sebelum memulai migrasi.
+
+Jalankan image baru terlebih dahulu dengan volume baru untuk uji coba. Jangan
+menghapus volume lama sampai migrasi dan pemeriksaan data selesai.
