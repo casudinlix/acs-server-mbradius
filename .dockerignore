@@ -1,0 +1,6 @@
+.git/
+.specstory/
+.env
+data/
+Provision_Auto_Ganti_Nama_Wifi.txt
+*.log
